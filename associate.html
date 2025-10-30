@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <style>
+      html {
+        text-align: center;
+        color-scheme: light dark;
+        font-family: sans-serif;
+        height: 100%;
+      }
+
+      body {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        height: 100%;
+      }
+
+      p,
+      label {
+        width: 500px;
+        margin: auto;
+        display: flex;
+        gap: 5px;
+      }
+
+      label {
+        justify-content: end;
+      }
+
+      p {
+        justify-content: center;
+      }
+
+      input,
+      textarea {
+        width: 300px;
+      }
+    </style>
+  </head>
+  <body>
+    <label>
+      Code
+      <input type="text" id="code"/>
+    </label>
+
+    <label>
+      Machine Name
+      <input type="text" id="name"/>
+    </label>
+
+    <label>
+      Popup URL&nbsp;
+      <textarea id="url" rows="3" readonly></textarea>
+    </label>
+
+    <p>
+      <button type="button" data-action="associate">Associate</button>
+      <button type="button" data-action="dissociate">Dissociate</button>
+    </p>
+
+    <p style="flex: 1;">
+      <textarea id="messages" style="width: 100%; height: 100%;" readonly autocomplete="off"></textarea>
+    </p>
+
+    <script>
+      'use strict';
+
+      const origin = 'https://connectstag.birddog.tv';
+
+      const url = action => `${origin}/endpoint-integration/${action}/${code}/${name}`
+      let code = '';
+      let name = '';
+      const updateUrl = () => {
+        code = document.getElementById('code').value;
+        name = document.getElementById('name').value;
+        document.getElementById("url").value = url('associate');
+      };
+
+      for (const input of document.getElementsByTagName('input')) {
+        input.addEventListener('change', updateUrl);
+        input.addEventListener('input', updateUrl);
+      }
+
+      updateUrl();
+
+      for (const button of document.getElementsByTagName('button')) {
+        button.addEventListener('click', e => {
+          const w = 512;
+          const h = 504;
+          const x = window.top.outerWidth / 2 + window.top.screenX - w / 2;
+          const y = window.top.outerHeight / 2 + window.top.screenY - h / 2;
+          window.open(url(e.currentTarget.getAttribute('data-action')), 'endpoint-integration', `popup,toolbar=no,location=no,directories=no,status=no,menubar=no,resizable=no,copyhistory=no,width=${w},height=${h},left=${x},top=${y}`);
+        });
+      }
+
+      window.addEventListener('message', e => {
+        if (e.origin === origin) {
+          const messages = document.getElementById("messages");
+          messages.value = `${
+            messages.value
+          }${
+            JSON.stringify(e.data)
+          }\n`;
+        }
+      });
+    </script>
+  </body>
+</html>
