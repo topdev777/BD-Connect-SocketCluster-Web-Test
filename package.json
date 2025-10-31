@@ -11,7 +11,6 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "node-fetch": "^2.7.0",
     "socketcluster-client": "^19.2.7"
   }
 }
